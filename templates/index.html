@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kerala Swift | Secured AI Bus Booking</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #fbbf24; /* Kerala Gold */
+            --secondary: #10b981; /* Kerala Green */
+            --dark: #064e3b;
+            --danger: #f43f5e;
+            --success: #10b981;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at top right, #064e3b, #020617);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .glass { background: var(--glass); backdrop-filter: blur(15px); border: 1px solid var(--border); }
+
+        nav {
+            padding: 30px 80px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo { font-size: 28px; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: -1px; text-decoration: none; }
+        .logo span { color: var(--secondary); }
+
+        .hero {
+            padding: 180px 80px 100px;
+            text-align: center;
+            background: url('https://w0.peakpx.com/wallpaper/354/205/HD-wallpaper-kerala-tourism-beauty-of-kerala-natural-kerala.jpg') no-repeat center bottom;
+            background-size: cover;
+            position: relative;
+        }
+        .hero::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(to bottom, #020617ef, #02061788); }
+
+        .hero-content { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; }
+        
+        .badge-secure {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--secondary);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 30px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 { font-size: 72px; line-height: 1.1; margin-bottom: 30px; font-weight: 800; }
+        h1 span { color: var(--primary); }
+
+        .booking-card {
+            max-width: 1100px;
+            margin: -60px auto 0;
+            padding: 50px;
+            border-radius: 40px;
+            position: relative;
+            z-index: 10;
+            box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 2fr 2fr 1.5fr 1fr;
+            gap: 20px;
+            align-items: flex-end;
+        }
+
+        .input-group { text-align: left; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #94a3b8; margin-bottom: 10px; text-transform: uppercase; }
+        select, input {
+            width: 100%;
+            padding: 18px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            color: #fff;
+            font-weight: 600;
+            font-size: 15px;
+        }
+
+        .btn-search {
+            width: 100%;
+            padding: 18px;
+            background: var(--primary);
+            color: #000;
+            border: none;
+            border-radius: 15px;
+            font-weight: 800;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-search:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(251, 191, 36, 0.3); }
+
+        .security-index { padding: 100px 80px; text-align: center; }
+        .grid-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; max-width: 1200px; margin: 60px auto 0; }
+        
+        .stat-box { padding: 40px; border-radius: 30px; border-left: 5px solid var(--primary); text-align: left; background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); }
+        .stat-box h3 { font-size: 44px; font-weight: 800; color: var(--primary); margin-bottom: 5px; }
+        .stat-box p { color: #94a3b8; font-size: 14px; }
+
+        .playground { padding: 100px 80px; text-align: center; background: rgba(15, 23, 42, 0.3); }
+        .playground-card { max-width: 800px; margin: 0 auto; padding: 60px; border-radius: 40px; background: rgba(2, 6, 23, 0.5); border: 1px solid rgba(255,255,255,0.05); }
+
+        footer { padding: 60px 80px; text-align: center; border-top: 1px solid var(--border); color: #64748b; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <nav class="glass">
+        <a href="/" class="logo">KERALA<span>SWIFT</span></a>
+        <div style="display: flex; gap: 40px; align-items:center;">
+            <a href="#" style="color:#fff; text-decoration:none; font-weight:600; font-size:14px;">Explore Routes</a>
+            {% if authenticated %}
+                <a href="/booking?logout=true" class="btn-search" style="padding: 10px 20px; font-size: 11px; width: auto; background: rgba(244, 63, 94, 0.1); color: #f43f5e; border: 1px solid #f43f5e;">TERMINATE SESSION</a>
+            {% else %}
+                <a href="http://localhost:5001" style="color:var(--primary); text-decoration:none; font-weight:700; font-size:14px;">Elite Console</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <header class="hero" style="perspective: 2000px; padding: 180px 80px 220px; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 80px;">
+        <div class="hero-content" style="flex: 1; position: relative; z-index: 2;">
+            <div class="badge-secure" style="background: rgba(16, 185, 129, 0.1); color: var(--secondary); border: 1px solid var(--secondary); padding: 5px 15px; border-radius: 30px; display: inline-flex; align-items: center; gap: 10px; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">
+                <span style="height: 10px; width: 10px; background: var(--secondary); border-radius: 50%; box-shadow: 0 0 10px var(--secondary);"></span>
+                GOD'S OWN COUNTRY, PROTECTED BY TAKEDOWN AI
+            </div>
+            <h1 style="font-size: 90px; font-weight: 800; line-height: 0.95; margin: 30px 0; letter-spacing: -4px;">The Safest Journey Across <span style="background: linear-gradient(to right, #fbbf24, #10b981); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Kerala.</span></h1>
+            <p style="color: #94a3b8; font-size: 20px; font-weight: 300; line-height: 1.6; max-width: 500px;">Experience premium travel across Kerala's lush landscapes with the region's first AI-secured logistics network. Reliability, comfort, and ultimate security in every mile.</p>
+        </div>
+        <div style="flex: 1.2; position: relative; perspective: 1000px;">
+            <div style="transform: rotateY(-25deg) rotateX(15deg); transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); cursor: pointer;" onmouseover="this.style.transform='rotateY(-5deg) rotateX(5deg) scale(1.05)'" onmouseout="this.style.transform='rotateY(-25deg) rotateX(15deg)'">
+                <img src="/brain/2587f519-2840-4bec-a9d9-2c1fa594292a/kerala_swift_bus_futuristic_1774893590391.png" style="width: 100%; border-radius: 60px; box-shadow: 0 80px 150px rgba(0,0,0,1); border: 1px solid rgba(255,255,255,0.15); filter: drop-shadow(0 0 30px rgba(16, 185, 129, 0.2));">
+                <div style="position: absolute; bottom: -30px; right: -30px; background: var(--primary); color: #000; padding: 20px 40px; border-radius: 24px; font-weight: 800; font-size: 14px; box-shadow: 0 20px 40px rgba(0,0,0,0.5);">v8.0 ELITE FLEET</div>
+            </div>
+        </div>
+    </header>
+
+    <section class="booking-card" style="perspective: 1000px; transform-style: preserve-3d; transition: transform 0.5s; z-index: 10; position: relative; margin-top: -80px;">
+        {% if not authenticated %}
+        <form action="/booking" method="POST" class="search-grid">
+            <input type="hidden" name="login_action" value="true">
+            <div class="input-group">
+                <label style="color: var(--secondary); font-weight: 800; font-size: 10px; letter-spacing: 2.5px;">PASSENGER IDENTITY ID</label>
+                <input type="text" name="passenger_id" placeholder="sinan" required style="font-family:'Outfit'; font-weight: 700; background: rgba(0,0,0,0.4);">
+            </div>
+            <div class="input-group">
+                <label style="color: var(--secondary); font-weight: 800; font-size: 10px; letter-spacing: 2.5px;">SECURE ACCESS PIN</label>
+                <input type="password" name="access_pin" placeholder="••••" required style="letter-spacing: 4px; background: rgba(0,0,0,0.4);">
+            </div>
+            <div class="input-group" style="grid-column: span 2;">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn-search">INITIALIZE SOVEREIGN ACCESS</button>
+            </div>
+        </form>
+        {% else %}
+        <form action="/booking" method="GET" class="search-grid">
+            <div class="input-group">
+                <label>From City</label>
+                <select name="from" style="background: rgba(0,0,0,0.4);">
+                    <option>Thiruvananthapuram</option>
+                    <option selected>Kochi (Ernakulam)</option>
+                    <option>Kozhikode</option>
+                    <option>Munnar</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>To City</label>
+                <select name="to" style="background: rgba(0,0,0,0.4);">
+                    <option>Wayanad</option>
+                    <option>Alleppey</option>
+                    <option selected>Munnar</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>&nbsp;</label>
+                <button type="submit" class="btn-search">SEARCH SECURE ROUTES</button>
+            </div>
+        </form>
+        {% endif %}
+    </section>
+
+    {% if search_triggered %}
+    <section style="max-width: 1100px; margin: 40px auto; padding: 0 40px;">
+        <h2 style="font-size: 24px; margin-bottom: 20px;">Available Premium Schedules (Secured)</h2>
+        <div style="display: flex; flex-direction: column; gap: 15px;">
+            {% for b in buses %}
+            <div class="glass" style="padding: 25px; border-radius: 20px; display: flex; justify-content: space-between; align-items: center; border-left: 5px solid var(--primary);">
+                <div>
+                    <div style="font-size: 18px; font-weight: 700; color: #fff;">{{ b.bus }}</div>
+                    <div style="color: #64748b; font-size: 13px;">Departing: <span style="color: #fff;">{{ b.time }}</span></div>
+                </div>
+                <div style="text-align: right;">
+                    <div style="font-size: 24px; font-weight: 800; color: var(--primary);">{{ b.price }}</div>
+                    <div style="color: var(--secondary); font-size: 11px; font-weight: 700;">{{ b.seats }}</div>
+                </div>
+                <button class="btn-search" style="width: auto; padding: 12px 30px; font-size: 12px;">BOOK NOW</button>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="security-index">
+        <h2 style="font-size: 40px;">Passenger Integrity Score</h2>
+        <p style="color: #64748b;">Every booking is sanitized through the Takedown AI Deep Packet Interceptor.</p>
+        <div class="grid-stats">
+            <div class="stat-box">
+                <h3>100%</h3>
+                <p style="color: #fff; font-weight: 600; margin-bottom: 10px;">Neutralization Protocol</p>
+                <p>Advanced heuristics against regional botnets and payload injections.</p>
+            </div>
+            <div class="stat-box" style="border-left-color: var(--secondary);">
+                <h3>99.9%</h3>
+                <p style="color: #fff; font-weight: 600; margin-bottom: 10px;">Regional Resilience</p>
+                <p>AI defense calibrated for Sabarimala and seasonal travel spikes.</p>
+            </div>
+            <div class="stat-box" style="border-left-color: #ec4899;">
+                <h3>A+</h3>
+                <p style="color: #fff; font-weight: 600; margin-bottom: 10px;">Itinerary Shield</p>
+                <p>Zero-exposure environment for your private travel and payment data.</p>
+            </div>
+        </div>
+    </section>
+
+
+    <footer>
+        <div style="display: flex; justify-content: center; gap: 10px; align-items: center; color: var(--secondary); margin-bottom: 20px; font-weight: 700; text-transform: uppercase; font-size: 12px; letter-spacing: 2px;">
+            <span style="height: 6px; width: 6px; background: var(--secondary); border-radius: 50%;"></span>
+            Protected by Kerala Swift Security Node
+        </div>
+        <p>© 2026 Kerala Swift Logistics. Secured by Takedown AI v6.3</p>
+    </footer>
+</body>
+</html>

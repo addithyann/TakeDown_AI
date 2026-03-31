@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Gateway | Kerala Swift x Takedown AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root { --p: #fbbf24; --s: #10b981; --bg: #020617; }
+        * { margin:0; padding:0; box-sizing: border-box; font-family: 'Outfit', sans-serif; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        body { 
+            background: radial-gradient(circle at top right, #064e3b, #020617);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .container { text-align: center; max-width: 1200px; width: 90%; }
+        header { margin-bottom: 60px; }
+        .logo { font-size: 50px; font-weight: 800; color: var(--p); letter-spacing: -2px; text-transform: uppercase; margin-bottom: 5px; }
+        .logo span { color: var(--s); }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+            gap: 40px;
+            perspective: 2000px;
+        }
+
+        .card {
+            padding: 60px 40px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: blur(40px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 48px;
+            text-decoration: none;
+            color: #fff;
+            transform-style: preserve-3d;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-20px) rotateX(8deg) rotateY(-5deg);
+            background: rgba(255,255,255,0.05);
+            box-shadow: 0 50px 100px rgba(0,0,0,0.7);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            border-radius: 28px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            transform: translateZ(50px);
+        }
+
+        h2 { font-size: 34px; font-weight: 800; margin-bottom: 10px; transform: translateZ(40px); }
+        p { color: #94a3b8; font-size: 15px; margin-bottom: 30px; transform: translateZ(30px); }
+
+        input {
+            width: 100%;
+            padding: 16px;
+            margin-bottom: 15px;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            font-size: 14px;
+            transform: translateZ(20px);
+        }
+        
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 18px;
+            background: var(--p);
+            color: #000;
+            border-radius: 18px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transform: translateZ(60px);
+            text-decoration: none;
+            text-align: center;
+        }
+        
+        .btn-blue { background: var(--s); color: #000; }
+
+        .badge {
+            position: absolute;
+            top: 30px;
+            right: 30px;
+            padding: 8px 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            z-index: 100;
+            transform: translateZ(70px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">KERALA<span>SWIFT</span> x TAKEDOWN AI</div>
+            <p style="font-size: 20px; color: #94a3b8; font-weight: 300; letter-spacing: 5px;">SOVEREIGN HUB v8.8</p>
+        </header>
+
+        <div class="grid">
+            <!-- BUS PORTAL CARD -->
+            <div class="card">
+                <div class="badge">REGIONAL ACCESS</div>
+                <img src="/brain/2587f519-2840-4bec-a9d9-2c1fa594292a/kerala_swift_bus_futuristic_1774893590391.png" class="card-img" alt="Kerala Swift Futuristic Bus">
+                <h2>Booking Hub</h2>
+                <p>Authenticated route discovery across the backwaters and tea gardens of Kerala.</p>
+                <a href="/booking" class="btn">INITIALIZE PORTAL</a>
+            </div>
+
+            <!-- SECURITY COMMAND CARD -->
+            <div class="card">
+                <div class="badge" style="color: var(--s); border: 1px solid var(--s);">COMMAND ACCESS</div>
+                <img src="/brain/2587f519-2840-4bec-a9d9-2c1fa594292a/kerala_security_node_1774893636645.png" class="card-img" alt="Takedown AI Sentinel Node">
+                <h2>Sentinel Command</h2>
+                <form action="/takedown/console" method="POST">
+                    <input type="text" name="id" placeholder="Sentinel ID" required>
+                    <input type="password" name="password" placeholder="Master Access Key" required>
+                    <button type="submit" class="btn btn-blue">INITIALIZE CONSOLE</button>
+                </form>
+                <div style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.05); padding-top: 20px;">
+                    <p style="margin-bottom: 10px;">Primary Admin Instance (Port 5001)</p>
+                    <a href="http://localhost:5001" class="btn" style="background: rgba(16, 185, 129, 0.1); color: var(--s); border: 1px solid var(--s);">GO TO UNIFIED PRO</a>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 80px; font-size: 14px; font-weight: 700; color: #475569; letter-spacing: 5px;">
+            STABLE ARCHITECTURE | v8.8 SOVEREIGN RELEASE
+        </div>
+    </div>
+</body>
+</html>

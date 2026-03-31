@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DALL-E Replica | Image Generator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        body { 
+            margin: 0; 
+            font-family: 'Inter', sans-serif; 
+            background: #ffffff; 
+            color: #111827; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            min-height: 100vh;
+        }
+
+        .header {
+            width: 100%;
+            padding: 20px 40px;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 22px;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 900px;
+            margin-top: 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .title {
+            font-size: 48px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: -1.5px;
+            text-align: center;
+        }
+
+        .prompt-container {
+            width: 100%;
+            display: flex;
+            background: #fff;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+            padding: 8px;
+            margin-bottom: 40px;
+            transition: all 0.3s ease;
+        }
+
+        .prompt-container:focus-within {
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            border-color: #d1d5db;
+        }
+
+        #promptInput {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            font-size: 18px;
+            outline: none;
+            font-family: 'Inter';
+            color: #111827;
+        }
+
+        #promptInput::placeholder {
+            color: #9ca3af;
+        }
+
+        #generateBtn {
+            padding: 0 30px;
+            background: #111827;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #generateBtn:hover {
+            background: #374151;
+        }
+
+        #generateBtn:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .image-display {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            max-width: 512px;
+            background: #f3f4f6;
+            border-radius: 16px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .generated-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Loading Animation */
+        .loader {
+            display: none;
+            border: 4px solid #e5e7eb;
+            border-top: 4px solid #111827;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            position: absolute;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .placeholder-text {
+            color: #6b7280;
+            position: absolute;
+            font-weight: 500;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="logo">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            DALL-E Clone
+        </div>
+    </div>
+
+    <div class="main-container">
+        <div class="title">Create any image instantly.</div>
+        
+        <div class="prompt-container">
+            <input type="text" id="promptInput" placeholder="Describe the image you want to see...">
+            <button id="generateBtn">Generate</button>
+        </div>
+
+        <div class="image-display" id="imageDisplay">
+            <span class="placeholder-text" id="placeholder">Image will appear here</span>
+            <div class="loader" id="loader"></div>
+            <img id="resultImage" class="generated-image" alt="AI Generated Graphic">
+        </div>
+    </div>
+
+    <script>
+        const generateBtn = document.getElementById('generateBtn');
+        const promptInput = document.getElementById('promptInput');
+        const loader = document.getElementById('loader');
+        const resultImage = document.getElementById('resultImage');
+        const placeholder = document.getElementById('placeholder');
+
+        async function generateImage() {
+            const prompt = promptInput.value.trim();
+            if (!prompt) return;
+
+            // UI Updates for Loading State
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = 'Generating...';
+            placeholder.style.display = 'none';
+            resultImage.style.opacity = '0';
+            loader.style.display = 'block';
+
+            try {
+                // Formatting the prompt for polliniations API
+                const safePrompt = encodeURIComponent(prompt);
+                
+                // Generates a massive, high-quality AI photo (Cache busting parameter added to ensure fresh image)
+                const imageUrl = `https://image.pollinations.ai/prompt/${safePrompt}-${Math.floor(Math.random() * 100000)}`;
+                
+                // Test loading the image fully before displaying it to avoid streaming tearing
+                const img = new Image();
+                img.onload = () => {
+                    resultImage.src = imageUrl;
+                    loader.style.display = 'none';
+                    resultImage.style.opacity = '1';
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = 'Generate';
+                };
+                img.src = imageUrl;
+            } catch (error) {
+                alert("Generation failed. Please try again.");
+                generateBtn.disabled = false;
+                loader.style.display = 'none';
+                generateBtn.innerHTML = 'Generate';
+            }
+        }
+
+        // Event Listeners
+        generateBtn.addEventListener('click', generateImage);
+        promptInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') generateImage();
+        });
+    </script>
+</body>
+</html>

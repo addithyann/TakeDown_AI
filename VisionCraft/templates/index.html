@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
+    <title>VisionCraft AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #09090b; --surface: #18181b; --surface-border: #27272a;
+            --primary: #8b5cf6; --secondary: #3b82f6; --accent: #ec4899;
+            --text-main: #f8fafc; --text-muted: #94a3b8;
+        }
+        body { margin: 0; font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text-main); overflow-x: hidden; }
+        
+        /* Glassmorphism Navigation */
+        nav { display: flex; justify-content: space-between; align-items: center; padding: 20px 50px; position: sticky; top: 0; z-index: 100;
+              background: rgba(9, 9, 11, 0.7); backdrop-filter: blur(12px); border-bottom: 1px solid var(--surface-border); }
+        .logo { font-weight: 800; font-size: 24px; background: linear-gradient(90deg, var(--primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; cursor: pointer; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: var(--text-muted); text-decoration: none; font-weight: 600; cursor: pointer; transition: 0.3s; }
+        .nav-links a:hover, .nav-links a.active { color: white; text-shadow: 0 0 10px rgba(139, 92, 246, 0.5); }
+        
+        .glow { position: fixed; top: -200px; left: 50%; transform: translateX(-50%); width: 800px; height: 500px; 
+                background: radial-gradient(circle, rgba(139,92,246,0.15) 0%, rgba(0,0,0,0) 70%); filter: blur(60px); z-index: -1; pointer-events: none; }
+
+        .page { display: none; min-height: calc(100vh - 80px); padding: 40px; box-sizing: border-box; flex-direction: column; align-items: center; }
+        .page.active { display: flex; animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* HERO SECTION */
+        .hero { text-align: center; margin-top: 80px; }
+        .hero h1 { font-size: 70px; font-weight: 800; letter-spacing: -2px; margin: 0; }
+        .hero p { font-size: 22px; color: var(--text-muted); max-width: 600px; margin: 20px auto 40px; line-height: 1.5; }
+        .btn { padding: 15px 40px; border-radius: 99px; background: linear-gradient(90deg, var(--primary), var(--secondary)); color: white; border: none; font-size: 18px; font-weight: 600; cursor: pointer; transition: 0.3s; box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4); }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 15px 40px rgba(139, 92, 246, 0.6); }
+
+        /* STUDIO (Generator) */
+        .studio-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; width: 100%; max-width: 1200px; }
+        .controls { background: var(--surface); border: 1px solid var(--surface-border); border-radius: 20px; padding: 30px; }
+        .display { background: black; border-radius: 20px; border: 1px solid var(--surface-border); display: flex; justify-content: center; align-items: center; min-height: 500px; overflow: hidden; position: relative; }
+        
+        .controls label { display: block; font-weight: 600; margin-bottom: 10px; color: var(--text-muted); }
+        textarea { width: 100%; background: #0f0f12; border: 1px solid var(--surface-border); border-radius: 12px; color: white; padding: 15px; font-family: 'Inter'; font-size: 16px; resize: none; box-sizing: border-box; margin-bottom: 20px; transition: 0.3s; }
+        textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 20px rgba(139, 92, 246, 0.2); }
+        
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 30px; }
+        select { background: #0f0f12; color: white; border: 1px solid var(--surface-border); padding: 12px; border-radius: 8px; font-family: 'Inter'; outline: none; }
+        
+        #previewImage { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; display: none; }
+        .loader { width: 50px; height: 50px; border: 4px solid var(--surface-border); border-top: 4px solid var(--primary); border-radius: 50%; animation: spin 1s linear infinite; display: none; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* GALLERY */
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; width: 100%; max-width: 1200px; }
+        .gallery-item { position: relative; background: var(--surface); border-radius: 16px; overflow: hidden; border: 1px solid var(--surface-border); }
+        .gallery-item img { width: 100%; height: 250px; object-fit: cover; display: block; }
+        .gallery-item .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.8); display: flex; flex-direction: column; justify-content: center; align-items: center; opacity: 0; transition: 0.3s; padding: 20px; text-align: center; }
+        .gallery-item:hover .overlay { opacity: 1; }
+        .dl-btn { background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; margin-top: 10px; }
+
+    </style>
+</head>
+<body>
+
+    <div class="glow"></div>
+
+    <nav>
+        <div class="logo" onclick="nav('home')">VisionCraft AI</div>
+        <div class="nav-links">
+            <a onclick="nav('home')" id="l-home" class="active">Home</a>
+            <a onclick="nav('studio')" id="l-studio">Studio</a>
+            <a onclick="nav('gallery')" id="l-gallery">Gallery</a>
+        </div>
+    </nav>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <div class="hero">
+            <h1>Turn your blank canvas<br>into <span style="background: linear-gradient(90deg, #ec4899, #8b5cf6); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Reality.</span></h1>
+            <p>Experience the next generation of visual composition. Describe anything and let VisionCraft's neural pathways synthesize a masterpiece in seconds.</p>
+            <button class="btn" onclick="nav('studio')">Open Studio →</button>
+        </div>
+    </div>
+
+    <!-- STUDIO PAGE -->
+    <div id="studio" class="page">
+        <h2 style="align-self: flex-start; margin-left: auto; margin-right: auto; max-width: 1200px; width: 100%;">Creation Studio</h2>
+        <div class="studio-grid">
+            <div class="controls">
+                <label>Prompt</label>
+                <textarea id="promptInput" rows="4" placeholder="A hyperrealistic futuristic soldier exploring a neon jungle..."></textarea>
+                
+                <div class="options-grid">
+                    <div>
+                        <label>Art Style</label>
+                        <select id="styleInput" style="width: 100%;">
+                            <option value="Realistic">Realistic</option>
+                            <option value="Anime">Anime</option>
+                            <option value="3D Render">3D Render</option>
+                            <option value="Cyberpunk">Cyberpunk</option>
+                            <option value="Watercolor">Watercolor</option>
+                            <option value="Minimalist">Minimalist</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Aspect Ratio</label>
+                        <select id="resolutionInput" style="width: 100%;">
+                            <option value="1:1">Square (1:1)</option>
+                            <option value="16:9">Landscape (16:9)</option>
+                            <option value="9:16">Portrait (9:16)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn" id="generateBtn" style="flex: 1;" onclick="generateImage()">Generate Image 🪄</button>
+                    <button class="btn" style="background: #27272a; box-shadow: none;" onclick="suggestPrompt()">💡</button>
+                </div>
+            </div>
+            
+            <div class="display">
+                <div id="placeholderText" style="color: var(--text-muted); font-weight: 500;">Awaiting instructions...</div>
+                <div class="loader" id="loader"></div>
+                <img id="previewImage" alt="Generated Output" referrerpolicy="no-referrer">
+                
+                <div id="imageActions" style="position: absolute; bottom: 20px; display: none; gap: 10px;">
+                    <button class="dl-btn" onclick="downloadImage()">⬇️ Download</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- GALLERY PAGE -->
+    <div id="gallery" class="page">
+        <h2>Your Masterpieces</h2>
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Images will populate here -->
+        </div>
+    </div>
+
+    <script>
+        // Client-side Router Logic
+        function nav(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('l-' + pageId).classList.add('active');
+            if(pageId === 'gallery') loadGallery();
+        }
+
+        // Suggestion Logic
+        const suggestions = ["A majestic lion wearing a cyberpunk samurai suit, neon lights, 4k", "A beautiful cabin in the snowy mountains during aurora borealis", "Minimalist vector logo of a coffee cup shaped like a planet"];
+        function suggestPrompt() {
+            document.getElementById('promptInput').value = suggestions[Math.floor(Math.random() * suggestions.length)];
+        }
+
+        let currentImageUrl = '';
+
+        // Generate Logic
+        async function generateImage() {
+            const prompt = document.getElementById('promptInput').value;
+            const style = document.getElementById('styleInput').value;
+            const res = document.getElementById('resolutionInput').value;
+            
+            if (!prompt) return;
+
+            // UI State
+            document.getElementById('generateBtn').innerText = "Synthesizing...";
+            document.getElementById('generateBtn').disabled = true;
+            document.getElementById('placeholderText').style.display = 'none';
+            document.getElementById('previewImage').style.display = 'none';
+            document.getElementById('imageActions').style.display = 'none';
+            document.getElementById('loader').style.display = 'block';
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({prompt: prompt, style: style, resolution: res})
+                });
+                
+                const data = await response.json();
+                
+                // Preload Image to avoid jitter
+                const img = new Image();
+                img.referrerPolicy = "no-referrer";
+                img.onload = () => {
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('previewImage').src = data.url;
+                    document.getElementById('previewImage').style.display = 'block';
+                    document.getElementById('imageActions').style.display = 'flex';
+                    currentImageUrl = data.url;
+                    
+                    document.getElementById('generateBtn').innerText = "Generate Image 🪄";
+                    document.getElementById('generateBtn').disabled = false;
+                };
+                img.src = data.url;
+
+            } catch(e) {
+                alert("Generation Failed");
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('generateBtn').innerText = "Generate Image 🪄";
+                document.getElementById('generateBtn').disabled = false;
+            }
+        }
+
+        function downloadImage() {
+            const a = document.createElement('a');
+            a.href = currentImageUrl;
+            a.download = 'VisionCraft_Export.jpg';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Gallery Load
+        async function loadGallery() {
+            const res = await fetch('/api/gallery');
+            const data = await res.json();
+            const grid = document.getElementById('galleryGrid');
+            grid.innerHTML = '';
+            
+            if (data.length === 0) {
+                grid.innerHTML = '<p style="color:#94a3b8; grid-column: 1/-1;">No images generated yet.</p>';
+            }
+
+            data.forEach(item => {
+                const div = document.createElement('div');
+                div.className = 'gallery-item';
+                div.innerHTML = `
+                    <img src="${item.url}" loading="lazy">
+                    <div class="overlay">
+                        <p style="font-size: 14px; margin-bottom: 5px;">${item.prompt}</p>
+                        <span style="color: #ec4899; font-size: 12px; margin-bottom: 10px;">${item.style} • ${item.resolution}</span>
+                        <button class="dl-btn" onclick="window.open('${item.url}')">Open Original</button>
+                    </div>
+                `;
+                grid.appendChild(div);
+            });
+        }
+    </script>
+</body>
+</html>

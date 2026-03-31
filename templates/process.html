@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Takedown Studio | AI Image Processor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --danger: #f43f5e;
+            --bg: #020617;
+            --card: rgba(30, 41, 59, 0.7);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Outfit', sans-serif; }
+        
+        body { 
+            background: radial-gradient(circle at top right, #1e1b4b, #020617);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 80px;
+            width: 100%;
+            background: rgba(15, 23, 42, 0.5);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 1000;
+        }
+
+        .logo { font-size: 24px; font-weight: 800; color: var(--primary); letter-spacing: -1px; text-decoration: none; }
+        .logo span { color: #fff; }
+
+        .nav-links a { color: #94a3b8; text-decoration: none; margin-left: 30px; font-weight: 600; font-size: 14px; transition: 0.3s; }
+        .nav-links a:hover { color: #fff; }
+
+        .main-container {
+            width: 100%;
+            max-width: 900px;
+            padding: 80px 20px;
+        }
+
+        .page-header { margin-bottom: 40px; text-align: center; }
+        .page-header h1 { font-size: 40px; font-weight: 800; letter-spacing: -1px; }
+        .page-header p { color: #64748b; margin-top: 10px; }
+
+        .glass-box {
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .upload-zone {
+            border: 2px dashed #334155;
+            padding: 40px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .upload-zone:hover { border-color: var(--primary); background: rgba(14, 165, 233, 0.05); }
+
+        select {
+            width: 100%;
+            padding: 15px;
+            background: #0f172a;
+            color: white;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            font-size: 16px;
+            outline: none;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 16px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(14, 165, 233, 0.3); }
+
+        .alert {
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .success { background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); }
+        .error { background: rgba(244, 63, 94, 0.1); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.2); }
+
+        .result-container {
+            margin-top: 50px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            border-radius: 16px;
+            overflow: hidden;
+            border: 4px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 40px 60px rgba(0,0,0,0.6);
+        }
+        .image-preview img { display: block; max-width: 100%; height: auto; }
+
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="logo">TAKEDOWN<span>.AI</span></a>
+        <div class="nav-links">
+            <a href="/">Overview</a>
+            <a href="/generate">Generator</a>
+            <a href="/process">Processor</a>
+            <a href="/takedown/console" style="color: var(--primary);">Admin Console</a>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <div class="page-header">
+            <div class="badge-status">
+                <span style="height: 6px; width: 6px; background: #10b981; border-radius: 50%;"></span>
+                Protected by Takedown AI
+            </div>
+            <h1>AI Image Studio</h1>
+            <p>Enhance, filter, and transform your images with military-grade security.</p>
+        </div>
+
+        <div class="glass-box">
+            <form method="POST" action="/process" enctype="multipart/form-data">
+                <div class="upload-zone" onclick="document.getElementById('file-input').click()">
+                    <p style="color: #94a3b8; font-size: 14px;">Click or drag an image here to upload</p>
+                    <input type="file" id="file-input" name="image" accept="image/*" style="display: none;" onchange="document.getElementById('file-name').innerText = this.files[0].name">
+                    <p id="file-name" style="margin-top: 10px; color: var(--primary); font-weight: 600;"></p>
+                </div>
+
+                <label style="display: block; color: #64748b; font-size: 13px; margin-bottom: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">Transformation Style</label>
+                <select name="filter_type">
+                    <option value="grayscale">Noir Cinematic</option>
+                    <option value="blur">Deep Gaussian Blur</option>
+                    <option value="contour">Neon Blueprint</option>
+                    <option value="edges">Structural Outlines</option>
+                </select>
+
+                <button type="submit" class="btn">Process Transformation ⚡</button>
+            </form>
+        </div>
+
+        {% if processed_url %}
+        <div class="result-container">
+            <h2 style="margin-bottom: 20px;">Processed Result</h2>
+            <div class="image-preview">
+                <img src="{{ processed_url }}" alt="Processed Image">
+            </div>
+            <a href="{{ processed_url }}" download class="btn" style="background: transparent; border: 1px solid #334155; margin-top: 20px; width: auto; padding: 12px 30px;">Download Artwork</a>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 60px; text-align: center; border-top: 1px solid #1e293b; padding-top: 30px; color: #475569; font-size: 13px;">
+            Secure session authorized via <strong>Takedown Heuristic Engine v2.0</strong>
+        </div>
+    </div>
+</body>
+</html>

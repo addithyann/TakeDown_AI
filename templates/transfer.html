@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transfer Funds - Breakdown</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap');
+        body { margin: 0; font-family: 'Inter', sans-serif; background: #0b1120; color: white; display: flex; flex-direction: column; align-items: center; }
+        .nav { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; padding: 20px 50px; background: rgba(30, 41, 59, 0.7); backdrop-filter: blur(10px); border-bottom: 1px solid #334155; }
+        .logo { font-weight: 800; font-size: 24px; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; margin-left: 30px; font-weight: 600; transition: 0.3s; }
+        .nav-links a:hover { color: white; }
+        
+        .container { background: #1e293b; padding: 40px; border-radius: 16px; margin-top: 80px; width: 400px; box-shadow: 0 20px 40px rgba(0,0,0,0.5); border: 1px solid #334155; }
+        h2 { margin-top: 0; font-size: 28px; }
+        
+        label { display: block; color: #94a3b8; font-size: 14px; font-weight: bold; margin-bottom: 5px; margin-top: 20px; }
+        input { width: 100%; padding: 12px; border: 1px solid #475569; background: #0f172a; color: white; border-radius: 8px; box-sizing: border-box; font-size: 16px; transition: 0.2s; }
+        input:focus { outline: none; border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2); }
+        
+        button { width: 100%; padding: 14px; background: linear-gradient(90deg, #38bdf8, #818cf8); color: white; border: none; font-weight: bold; font-size: 16px; border-radius: 8px; margin-top: 30px; cursor: pointer; transition: 0.3s; }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+
+        .alert { padding: 15px; background: #065f46; color: #34d399; font-weight: bold; border-radius: 8px; margin-bottom: 20px; border: 1px solid #10b981; }
+        
+        .tips { margin-top: 30px; font-size: 12px; color: #64748b; line-height: 1.6; padding: 15px; background: #0f172a; border-radius: 8px; border: 1px dashed #334155;}
+    </style>
+</head>
+<body>
+    <div class="nav">
+        <div class="logo">BREAKDOWN</div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/transfer">Make Transfer</a>
+            <a href="/cyberguard/dashboard" target="_blank" style="color: #fca5a5;">Admin Console</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <h2>Send Funds</h2>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <form method="POST" action="/transfer">
+            <label>Recipient Account Name</label>
+            <input type="text" name="account" placeholder="e.g. John Doe or ACCT#123" required autocomplete="off">
+            
+            <label>Amount (USD)</label>
+            <input type="number" name="amount" placeholder="0.00" required>
+            
+            <button type="submit">Complete Transfer</button>
+        </form>
+
+        <div class="tips">
+            <strong>WAF Testing Environment</strong><br>
+            Normally, submitting <code>&lt;script&gt;</code> tags or SQL like <code>' OR 1=1</code> into the Account Name would hack a poorly defended bank. Try injecting a threat and watch CyberGuard intercept the request automatically.
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Databases
+*.db
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+env/
+venv/
+.env
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+ios/Flutter/.last_build_id
+*.apk
+*.aab
+*.ipa
+
+# Large Binaries / SDKs
+*.zip
+*.7z
+*.rar
+*.exe
+flutter_sdk.zip
+KeralaSwift-Sentinel.apk
+KeralaSwift-Sovereign-v5.1.apk
+
+# IDEs
+.vscode/
+.idea/
+.vs/
+*.swp
+*.swo
+
+# Logs
+*.log
